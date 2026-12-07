@@ -26,13 +26,25 @@
     <Grid Background="#FF101321" Margin="0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <StackPanel Margin="28,24,28,12">
+        <StackPanel Margin="28,18,28,8">
             <TextBlock Text="THE LUCKY SPIN" Foreground="#FF9BA5C5" FontSize="12" FontWeight="Bold" />
             <TextBlock Text="Let’s see what you win" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,5,0,0" />
         </StackPanel>
-        <Grid Grid.Row="1" Margin="28,8,28,24">
+        <Grid Grid.Row="1" Margin="28,4,28,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="IMPORT WHEELDECIDE URL" Foreground="White" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBox x:Name="WheelDecideUrlTextBox" Grid.Column="1" ToolTip="Paste a WheelDecide URL" VerticalContentAlignment="Center" />
+            <Button x:Name="ImportWheelButton" Grid.Column="2" Content="Import wheel" Click="ImportWheelButton_Click"
+                    Margin="10,0,0,0" VerticalAlignment="Center" />
+        </Grid>
+        <Grid Grid.Row="2" Margin="28,0,28,24">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="260" />
                 <ColumnDefinition Width="*" />
@@ -56,7 +68,7 @@
                             <Button x:Name="RemoveOptionButton" Content="Remove" Background="#FF333A53" Click="RemoveOption_Click" />
                             <Button x:Name="ResetWheelButton" Content="Reset wheel" Background="#FF333A53" Click="ResetWheel_Click" />
                         </WrapPanel>
-                        <Border Height="1" Background="#FF343B56" Margin="0,16,0,14" />
+                        <Border Height="1" Background="#FF343B56" Margin="0,12,0,12" />
                         <TextBlock Text="SPIN DURATION (SECONDS)" Foreground="White" FontSize="12" FontWeight="Bold" />
                         <TextBox x:Name="DurationTextBox" Text="5" Margin="0,8,0,0" />
                         <TextBlock x:Name="ValidationText" Foreground="#FFFF8E8E" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,0" />

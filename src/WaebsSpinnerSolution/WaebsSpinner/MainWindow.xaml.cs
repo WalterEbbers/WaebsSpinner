@@ -90,15 +90,15 @@ namespace WaebsSpinner
         public MainWindow()
         {
             InitializeComponent();
-            AddWheelTab();
+            AddWheelTab(loadSampleOptions: true);
         }
 
-        private void AddWheelButton_Click(object sender, RoutedEventArgs e) => AddWheelTab();
+        private void AddWheelButton_Click(object sender, RoutedEventArgs e) => AddWheelTab(loadSampleOptions: false);
 
-        private void AddWheelTab()
+        private void AddWheelTab(bool loadSampleOptions)
         {
             _wheelCount++;
-            var wheel = new WheelSpinnerControl();
+            var wheel = new WheelSpinnerControl(loadSampleOptions);
             var tab = new WheelTab($"Wheel {_wheelCount}", wheel);
             wheel.Visibility = Visibility.Collapsed;
             WheelContentHost.Children.Add(wheel);

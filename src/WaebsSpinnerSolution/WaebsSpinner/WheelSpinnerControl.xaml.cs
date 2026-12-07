@@ -29,7 +29,7 @@ namespace WaebsSpinner
             public override string ToString() => Text;
         }
 
-        public WheelSpinnerControl()
+        public WheelSpinnerControl(bool loadSampleOptions)
         {
             InitializeComponent();
             var sampleOptions = new[]
@@ -37,9 +37,12 @@ namespace WaebsSpinner
                 "Lose", "Lose", "Lose", "Win", "Lose", "Lose", "Superjackpot", "Lose",
                 "Win", "Lose", "Lose", "Lose", "Lose", "Win", "Jackpot", "Lose"
             };
-            for (var index = 0; index < sampleOptions.Length; index++)
+            if (loadSampleOptions)
             {
-                _allOptions.Add(new WheelOption(sampleOptions[index], CreateRainbowBrush(index, sampleOptions.Length)));
+                for (var index = 0; index < sampleOptions.Length; index++)
+                {
+                    _allOptions.Add(new WheelOption(sampleOptions[index], CreateRainbowBrush(index, sampleOptions.Length)));
+                }
             }
 
             SetOptions(_allOptions.ToList());
@@ -70,6 +73,108 @@ namespace WaebsSpinner
             NewOptionTextBox.Clear();
             ValidationText.Text = string.Empty;
         }
+
+        private void ImportWheelButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isSpinning)
+            {
+                return;
+            }
+
+            if (!TryParseWheelDecideUrl(WheelDecideUrlTextBox.Text.Trim(), out var importedOptions, out var importedDuration, out var error))
+            {
+                ValidationText.Text = error;
+                return;
+            }
+
+            _allOptions.Clear();
+            for (var index = 0; index < importedOptions.Count; index++)
+            {
+                _allOptions.Add(new WheelOption(importedOptions[index], CreateRainbowBrush(index, importedOptions.Count)));
+            }
+
+            _pendingWinner = null;
+            GetRotation().Angle = 0;
+            SetOptions(_allOptions.ToList());
+            if (importedDuration.HasValue)
+            {
+                DurationTextBox.Text = importedDuration.Value.ToString("0.###", CultureInfo.CurrentCulture);
+            }
+
+            WinnerText.Text = $"Imported {importedOptions.Count} options!";
+            ValidationText.Text = string.Empty;
+        }
+
+        private static bool TryParseWheelDecideUrl(
+            string urlText,
+            out List<string> options,
+            out double? duration,
+            out string error)
+        {
+            options = new List<string>();
+            duration = null;
+            error = string.Empty;
+
+            if (!Uri.TryCreate(urlText, UriKind.Absolute, out var uri)
+                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+                || !uri.Host.Equals("wheeldecide.com", StringComparison.OrdinalIgnoreCase)
+                    && !uri.Host.Equals("www.wheeldecide.com", StringComparison.OrdinalIgnoreCase))
+            {
+                error = "Paste a valid http(s) URL from wheeldecide.com.";
+                return false;
+            }
+
+            var slices = new SortedDictionary<int, string>();
+            var sawDuration = false;
+            foreach (var parameter in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var separator = parameter.IndexOf('=');
+                var key = DecodeQueryComponent(separator < 0 ? parameter : parameter[..separator]);
+                var value = DecodeQueryComponent(separator < 0 ? string.Empty : parameter[(separator + 1)..]);
+
+                if (key.Equals("time", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (sawDuration
+                        || !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds)
+                        || !double.IsFinite(seconds)
+                        || seconds <= 0
+                        || seconds > 600)
+                    {
+                        error = "The URL timer must be a number greater than 0 and no more than 600 seconds.";
+                        return false;
+                    }
+
+                    duration = seconds;
+                    sawDuration = true;
+                    continue;
+                }
+
+                if (key.Length < 2 || key[0] != 'c'
+                    || !int.TryParse(key.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var sliceNumber)
+                    || sliceNumber <= 0)
+                {
+                    continue;
+                }
+
+                if (value.Length == 0 || !slices.TryAdd(sliceNumber, value))
+                {
+                    error = "Each numbered slice must have a value and a unique cN parameter.";
+                    return false;
+                }
+            }
+
+            if (slices.Count == 0)
+            {
+                error = "The URL does not contain any wheel slices (c1, c2, and so on).";
+                return false;
+            }
+
+            options = slices.Values.ToList();
+            return true;
+        }
+
+        private static string DecodeQueryComponent(string value) =>
+            Uri.UnescapeDataString(value.Replace('+', ' '));
 
         private void RemoveOption_Click(object sender, RoutedEventArgs e)
         {
@@ -162,6 +267,8 @@ namespace WaebsSpinner
             NewOptionTextBox.IsEnabled = false;
             AddOptionButton.IsEnabled = false;
             RemoveOptionButton.IsEnabled = false;
+            ImportWheelButton.IsEnabled = false;
+            WheelDecideUrlTextBox.IsEnabled = false;
             DurationTextBox.IsEnabled = false;
             CountdownText.Text = _durationSeconds.ToString("0.0", CultureInfo.CurrentCulture);
             _stopwatch.Restart();
@@ -196,6 +303,8 @@ namespace WaebsSpinner
             NewOptionTextBox.IsEnabled = true;
             AddOptionButton.IsEnabled = true;
             RemoveOptionButton.IsEnabled = true;
+            ImportWheelButton.IsEnabled = true;
+            WheelDecideUrlTextBox.IsEnabled = true;
             DurationTextBox.IsEnabled = true;
             CountdownText.Text = "0.0";
             var options = GetOptions();
@@ -483,6 +592,8 @@ namespace WaebsSpinner
             NewOptionTextBox.IsEnabled = true;
             AddOptionButton.IsEnabled = true;
             RemoveOptionButton.IsEnabled = true;
+            ImportWheelButton.IsEnabled = true;
+            WheelDecideUrlTextBox.IsEnabled = true;
             DurationTextBox.IsEnabled = true;
         }
     }
