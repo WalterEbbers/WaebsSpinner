@@ -1,0 +1,94 @@
+<UserControl x:Class="WaebsSpinner.WheelSpinnerControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="760" MinHeight="560">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="PanelBrush" Color="#FF171B2C" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#FF9BA5C5" />
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#FF5B63F6" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,8,8,0" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#FF222840" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF3A4262" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Background="#FF101321" Margin="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="28,24,28,12">
+            <TextBlock Text="THE LUCKY SPIN" Foreground="#FF9BA5C5" FontSize="12" FontWeight="Bold" />
+            <TextBlock Text="Let’s see what you win" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,5,0,0" />
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="28,8,28,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="18" Margin="0,0,20,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="YOUR OPTIONS" Foreground="White" FontWeight="Bold" FontSize="14" />
+                        <TextBlock Text="Add an entry for each wheel slice." Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,5,0,12" />
+                    </StackPanel>
+                    <ListBox x:Name="OptionsList" Grid.Row="1" DisplayMemberPath="Text" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="14" Padding="0" />
+                    <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                        <TextBox x:Name="NewOptionTextBox" ToolTip="Option name" />
+                        <WrapPanel>
+                            <Button x:Name="AddOptionButton" Content="Add option" Click="AddOption_Click" />
+                            <Button x:Name="RemoveOptionButton" Content="Remove" Background="#FF333A53" Click="RemoveOption_Click" />
+                            <Button x:Name="ResetWheelButton" Content="Reset wheel" Background="#FF333A53" Click="ResetWheel_Click" />
+                        </WrapPanel>
+                        <Border Height="1" Background="#FF343B56" Margin="0,16,0,14" />
+                        <TextBlock Text="SPIN DURATION (SECONDS)" Foreground="White" FontSize="12" FontWeight="Bold" />
+                        <TextBox x:Name="DurationTextBox" Text="5" Margin="0,8,0,0" />
+                        <TextBlock x:Name="ValidationText" Foreground="#FFFF8E8E" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border> 
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Viewbox Grid.Row="0" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid Width="520" Height="520" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="WheelArea_MouseLeftButtonUp">
+                        <Canvas x:Name="WheelCanvas" Width="500" Height="500" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Canvas x:Name="LabelsCanvas" Width="500" Height="500" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <Ellipse Width="112" Height="112" Fill="#FF171B2C" Stroke="White" StrokeThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock x:Name="CountdownText" Text="READY" Foreground="White" FontWeight="Bold" FontSize="22" HorizontalAlignment="Center" />
+                            <TextBlock Text="SECONDS" Foreground="#FF9BA5C5" FontWeight="Bold" FontSize="9" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Grid x:Name="WinnerOverlay" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Ellipse Width="500" Height="500" Fill="#D9000000" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock x:Name="WheelWinnerText" Foreground="White" FontSize="40" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="400" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <Polygon Points="10,243 40,260 10,277" Fill="#FFFFD166" Stroke="#FF171B2C" StrokeThickness="3" Panel.ZIndex="2" />
+                    </Grid>
+                </Viewbox>
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,8,0,0">
+                    <TextBlock x:Name="WinnerText" Text="Add your options and spin!" Foreground="White" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" />
+                    <Button x:Name="SpinButton" Content="SPIN THE WHEEL" FontSize="16" Padding="28,12" Margin="0,14,0,0" Click="SpinButton_Click" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
