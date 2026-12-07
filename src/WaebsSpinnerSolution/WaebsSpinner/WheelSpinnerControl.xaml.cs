@@ -462,8 +462,18 @@ namespace WaebsSpinner
 
         private static double NormalizeAngle(double angle) => (angle % 360 + 360) % 360;
 
+        private bool _preserveAnimationOnUnload;
+
+        public void PrepareForReparent() => _preserveAnimationOnUnload = true;
+
         private void WheelSpinnerControl_Unloaded(object sender, RoutedEventArgs e)
         {
+            if (_preserveAnimationOnUnload)
+            {
+                _preserveAnimationOnUnload = false;
+                return;
+            }
+
             _animationTimer.Stop();
             _stopwatch.Stop();
             _isSpinning = false;
