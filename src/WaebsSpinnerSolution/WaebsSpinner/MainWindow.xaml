@@ -1,9 +1,72 @@
 ﻿<Window x:Class="WaebsSpinner.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:WaebsSpinner"
-        Title="Waebs Spinner" Height="760" Width="1120" MinHeight="640" MinWidth="900"
+        Title="Waebs Spinner" Height="800" Width="1320" MinHeight="700" MinWidth="1050"
         Background="#FF101321" WindowStartupLocation="CenterScreen">
-    <local:WheelSpinnerControl />
+    <Window.Resources>
+        <Style x:Key="WheelTabItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#FFD4D4D4" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="5,1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="ActiveIndicator" Grid.Column="0" Background="Transparent" CornerRadius="2" Margin="0,1,7,1" />
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#FF37363D" />
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#FF8B78D0" />
+                                <Setter TargetName="ActiveIndicator" Property="Background" Value="#FFA78BFA" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#FF333238" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Background="#FF101321">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="#FF252526" BorderBrush="#FF3C3C3C" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="12,10,10,7">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Tabs" Foreground="#FFF1F1F1" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TabCountText" Grid.Column="1" Foreground="#FFD4D4D4" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button Grid.Column="2" Content="+" ToolTip="Add wheel" Click="AddWheelButton_Click"
+                            Width="26" Height="26" Padding="0" Margin="0" Background="Transparent"
+                            Foreground="#FFE0E0E0" BorderThickness="0" FontSize="18" Cursor="Hand" />
+                </Grid>
+                <ListBox x:Name="WheelsListBox" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource WheelTabItemStyle}" SelectionChanged="WheelsListBox_SelectionChanged" />
+            </Grid>
+        </Border>
+        <Grid x:Name="WheelContentHost" Grid.Column="1" Background="#FF101321" />
+    </Grid>
 </Window>
  
